@@ -23,10 +23,10 @@
 | **音频** | TI TLV320AIC3256（`i2c-1 @ 0x18`，`mcbsp3`） | `tlv320aic32x4` + `simple-audio-card`（`Vuzix M100 Sound`） | 已通 |
 | **电源与充电** | TI TWL6032（`i2c-1 @ 0x48`）+ LTC4088 | `twl6030_usb` + `twl6030_gpadc`（`iio:device3`） | 已通 |
 | **指示灯与按键** | 前置白色提示灯（`gpio-95`）、3 颗侧键（`gpio-63/16/64`）、电源键 | `/sys/class/leds/m100:white:camera`、`gpio-keys`、`twl4030_pwrbutton` | 已通 |
+| **摄像头** | OmniVision OV5650（`i2c-2 @ 0x36`，1-lane CSI2A `lanes=<3 1 0>`，`auxclk1_ck` 19.2 MHz，`gpio-83`/`gpio-34`） | 前向移植 `omap4iss` + 自研 `drivers/ov5650.c`（`/dev/media0`、`/dev/video0`、`/dev/v4l-subdev5`，1300×976 SBGGR10 RAW10，**零闭源 Ducati 固件**） | 已通 |
 | **USB 网卡** | OMAP4 MUSB OTG（`configfs` RNDIS） | `usb0`（`192.168.7.2/24`，支持 Telnet/SSH） | 已通 |
 
 ### 主线 Linux 7.4 不支持的硬件（OMAP4460 平台固有限制）
-- **OV5650 摄像头**：OMAP4 的 `omap4iss` ISP 驱动已在 Linux 7.4 移除，且无主线 `ov5650` 驱动。
 - **PowerVR SGX540 3D GPU / Ducati 视频硬解**：闭源专有二进制驱动，无法适配现代主线内核。
 - **WiLink 内置 GPS**：依赖老旧 TI 私有 `ti-st` + `gps_drv.ko`。
 
@@ -36,11 +36,12 @@
 
 ```text
 vuzix-m100-mainline-linux/
-├── dts/omap4-vuzix-m100.dts         # 主线 Linux 7.4 设备树源码
+├── dts/omap4-vuzix-m100.dts         # 主线 Linux 7.4 设备树源码（含 ISS + OV5650）
 ├── drivers/panel-vuzix-m100.c       # Kopin WQVGA 432x244 DPI 面板驱动（含 68 寄存器初始化与背光）
+├── drivers/ov5650.c                 # OmniVision OV5650 1-lane MIPI CSI-2 摄像头驱动（1300x976 RAW10）
 ├── config/m100_fragment.config      # 内核配置片段
-├── scripts/                         # WSL 构建脚本与板端工具脚本
-├── prebuilt/m100-linux-7.4-boot.img # 预编译成品 Android boot.img（7.13 MiB，LZMA + BusyBox initramfs）
+├── scripts/                         # WSL 构建脚本、板端工具脚本与 V4L2 拍照抓图工具
+├── prebuilt/m100-linux-7.4-boot.img # 预编译成品 Android boot.img（7.31 MiB，LZMA + BusyBox initramfs）
 ├── README.md                        # 英文说明
 ├── README.zh-CN.md                  # 中文说明（本文件）
 └── LICENSE                          # GPL-2.0-only

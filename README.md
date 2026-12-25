@@ -23,10 +23,10 @@ Mainline **Linux 7.4.0** device tree, Kopin WQVGA (432×244) display driver, ker
 | **Audio** | TI TLV320AIC3256 (`i2c-1 @ 0x18`, `mcbsp3`) | `tlv320aic32x4` + `simple-audio-card` (`Vuzix M100 Sound`) | Working |
 | **Power & Charging** | TI TWL6032 (`i2c-1 @ 0x48`) + LTC4088 | `twl6030_usb` + `twl6030_gpadc` (`iio:device3`) | Working |
 | **LED & Buttons** | Front camera white LED (`gpio-95`), 3 side buttons (`gpio-63/16/64`), power key | `/sys/class/leds/m100:white:camera`, `gpio-keys`, `twl4030_pwrbutton` | Working |
+| **Camera** | OmniVision OV5650 (`i2c-2 @ 0x36`, 1-lane CSI2A `lanes=<3 1 0>`, `auxclk1_ck` 19.2 MHz, `gpio-83`/`gpio-34`) | Forward-ported `omap4iss` + custom `drivers/ov5650.c` (`/dev/media0`, `/dev/video0`, `/dev/v4l-subdev5`, 1300×976 SBGGR10 RAW10, zero Ducati firmware) | Working |
 | **USB Networking** | OMAP4 MUSB OTG (`configfs` RNDIS) | `usb0` (`192.168.7.2/24`, Telnet/SSH) | Working |
 
 ### Not Supported in Mainline Linux 7.4
-- **OV5650 Camera**: `omap4iss` was removed from Linux 7.4 and no mainline `ov5650` driver exists.
 - **PowerVR SGX540 GPU / Ducati IVAHD**: Closed-source proprietary blobs.
 - **WiLink Legacy GPS**: Relies on obsolete TI proprietary `ti-st` + `gps_drv.ko`.
 
@@ -36,11 +36,12 @@ Mainline **Linux 7.4.0** device tree, Kopin WQVGA (432×244) display driver, ker
 
 ```text
 vuzix-m100-mainline-linux/
-├── dts/omap4-vuzix-m100.dts        # Mainline Linux 7.4 Device Tree
+├── dts/omap4-vuzix-m100.dts        # Mainline Linux 7.4 Device Tree (with ISS + OV5650)
 ├── drivers/panel-vuzix-m100.c      # Kopin WQVGA 432x244 DPI panel driver (68-reg I2C init + backlight)
+├── drivers/ov5650.c                # OmniVision OV5650 1-lane MIPI CSI-2 camera driver (1300x976 RAW10)
 ├── config/m100_fragment.config     # Kernel Kconfig fragment
-├── scripts/                        # Build & on-device init/status helper scripts
-├── prebuilt/m100-linux-7.4-boot.img # Ready-to-boot Android boot.img (7.13 MiB, LZMA + BusyBox initramfs)
+├── scripts/                        # Build, on-device init/status, and V4L2 camera capture tool
+├── prebuilt/m100-linux-7.4-boot.img # Ready-to-boot Android boot.img (7.31 MiB, LZMA + BusyBox initramfs)
 └── LICENSE                         # GPL-2.0-only
 ```
 

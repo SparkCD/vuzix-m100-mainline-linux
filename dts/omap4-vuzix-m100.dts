@@ -151,6 +151,13 @@
 		>;
 	};
 
+	cam_pins: pinmux-cam-pins {
+		pinctrl-single,pins = <
+			OMAP4_IOPAD(0x054, PIN_OUTPUT | MUX_MODE3) /* gpmc_ad10.gpio_34 (S1_GPIO34 pwdn) */
+			OMAP4_IOPAD(0x0c0, PIN_OUTPUT | MUX_MODE3) /* cam_globalreset.gpio_83 (S1_PWR_1 reset) */
+		>;
+	};
+
 	i2c1_pins: pinmux-i2c1-pins {
 		pinctrl-single,pins = <
 			OMAP4_IOPAD(0x122, PIN_INPUT_PULLUP | MUX_MODE0) /* i2c1_scl */
@@ -340,6 +347,17 @@
 	pinctrl-names = "default";
 	pinctrl-0 = <&i2c2_pins>;
 	clock-frequency = <400000>;
+
+	ov5650: camera@36 {
+		compatible = "ovti,ov5650";
+		reg = <0x36>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&cam_pins>;
+		clocks = <&auxclk1_ck>;
+		clock-names = "xclk";
+		reset-gpios = <&gpio3 19 GPIO_ACTIVE_HIGH>; /* gpio-83 (S1_PWR_1) */
+		pwdn-gpios = <&gpio2 2 GPIO_ACTIVE_HIGH>;   /* gpio-34 (S1_GPIO34: 0=run, 1=pwdn) */
+	};
 };
 
 &i2c3 {
@@ -502,4 +520,29 @@
 &dsi2 {
 	status = "okay";
 	vdd-supply = <&ldo6>;
+};
+
+&{/ocp/target-module@52000000} {
+	iss: iss@0 {
+		compatible = "ti,omap4-iss";
+		reg = <0x00000 0x200>,	/* TOP */
+		      <0x01000 0x170>,	/* CSI2_A_REGS1 */
+		      <0x01170 0x020>,	/* CAMERARX_CORE1 */
+		      <0x01400 0x170>,	/* CSI2_B_REGS1 */
+		      <0x01570 0x020>,	/* CAMERARX_CORE2 */
+		      <0x02000 0x020>,	/* BTE */
+		      <0x10000 0x200>,	/* ISP_SYS1 */
+		      <0x10400 0x400>,	/* ISP_RESIZER */
+		      <0x10800 0x800>,	/* ISP_IPIPE */
+		      <0x11000 0x200>,	/* ISP_ISIF */
+		      <0x11200 0x200>;	/* ISP_IPIPEIF */
+		interrupts = <GIC_SPI 24 IRQ_TYPE_LEVEL_HIGH>;
+		syscon = <&omap4_padconf_global>;
+		clocks = <&iss_clkctrl OMAP4_ISS_CLKCTRL 0>,
+			 <&iss_clkctrl OMAP4_ISS_CLKCTRL 8>;
+		clock-names = "iss_fck", "iss_ctrlclk";
+		sensor = <&ov5650>;
+		ti,csi2-lanes = <3 1 0>; /* 1-lane MIPI CSI-2: clk=3 (csi21_dx2/dy2), data0=1 (dx0/dy0) */
+		status = "okay";
+	};
 };
