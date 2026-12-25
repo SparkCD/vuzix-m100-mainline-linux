@@ -1,5 +1,7 @@
 # Vuzix M100 — Mainline Linux 7.4 + Debian 13 Port
 
+**English** | [简体中文](README.zh-CN.md)
+
 Mainline **Linux 7.4.0** device tree, Kopin WQVGA (432×244) display driver, kernel configuration fragment, helper scripts, and prebuilt boot image for the **Vuzix M100 Smart Glasses** (TI OMAP4460 ES1.1, 1 GB RAM, 4 GB eMMC).
 
 > **Decoupled GSI-style Architecture**: Mainline Linux 7.4 (LZMA `zImage` + DTB + embedded BusyBox initramfs) lives in the 8 MB `boot` partition (`/dev/mmcblk1p9`), while a native `armhf` **Debian GNU/Linux 13 (Trixie)** rootfs runs directly on `/dev/mmcblk1p13` (2.15 GB `userdata`), `/home` on `/dev/mmcblk1p11` (991 MB `system`), and `swap` on `/dev/mmcblk1p12` (512 MB `cache`). Future kernel upgrades (7.5+) only require rebuilding and flashing `boot`.
