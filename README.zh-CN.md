@@ -21,9 +21,9 @@
 | **Wi-Fi** | TI WiLink WL1283（`mmc5`，IRQ `gpio-88`，EN `gpio-183`） | `wlcore` / `wl12xx`（`wlan0`，需配合 `wl128x-fw-5-*.bin` + `wl128x-nvs.bin`） | 已通 |
 | **蓝牙** | TI WiLink（`uart2`，EN `gpio-91`） | `hci_ll`（`hci0`，需 `TIInit_10.6.15.bts`） | 已通 |
 | **音频** | TI TLV320AIC3256（`i2c-1 @ 0x18`，`mcbsp3`） | `tlv320aic32x4` + `simple-audio-card`（`Vuzix M100 Sound`） | 已通 |
-| **电源与充电** | TI TWL6032（`i2c-1 @ 0x48`）+ LTC4088 | `twl6030_usb` + `twl6030_gpadc`（`iio:device3`） | 已通 |
+| **电源与充电** | TI TWL6032（`i2c-1 @ 0x48`）+ LTC4088 | `twl6030_usb` + `twl6030_gpadc` + `generic-adc-battery`（`/sys/class/power_supply/adc-battery/capacity` 电量百分比） | 已通 |
 | **指示灯与按键** | 前置白色提示灯（`gpio-95`）、3 颗侧键（`gpio-63/16/64`）、电源键 | `/sys/class/leds/m100:white:camera`、`gpio-keys`、`twl4030_pwrbutton` | 已通 |
-| **摄像头** | OmniVision OV5650（`i2c-2 @ 0x36`，1-lane CSI2A `lanes=<3 1 0>`，`auxclk1_ck` 19.2 MHz，`gpio-83`/`gpio-34`） | 前向移植 `omap4iss` + 自研 `drivers/ov5650.c`（`/dev/media0`、`/dev/video0`、`/dev/v4l-subdev5`，1300×976 SBGGR10 RAW10，**零闭源 Ducati 固件**） | 已通 |
+| **摄像头与自动对焦** | OmniVision OV5650（`i2c-2 @ 0x36`，1-lane CSI2A `lanes=<3 1 0>`，`auxclk1_ck` 19.2 MHz，`gpio-83`/`gpio-34`）+ ROHM BH6472 VCM（`i2c-2 @ 0x0c`） | 前向移植 `omap4iss` + 自研 `drivers/ov5650.c` + `drivers/bh6472.c`（`/dev/media0`、`/dev/video0`、`/dev/v4l-subdev5..6`，1300×976 SBGGR10 RAW10，**零闭源 Ducati 固件**） | 已通 |
 | **USB 网卡** | OMAP4 MUSB OTG（`configfs` RNDIS） | `usb0`（`192.168.7.2/24`，支持 Telnet/SSH） | 已通 |
 
 ### 主线 Linux 7.4 不支持的硬件（OMAP4460 平台固有限制）
@@ -39,6 +39,7 @@ vuzix-m100-mainline-linux/
 ├── dts/omap4-vuzix-m100.dts         # 主线 Linux 7.4 设备树源码（含 ISS + OV5650）
 ├── drivers/panel-vuzix-m100.c       # Kopin WQVGA 432x244 DPI 面板驱动（含 68 寄存器初始化与背光）
 ├── drivers/ov5650.c                 # OmniVision OV5650 1-lane MIPI CSI-2 摄像头驱动（1300x976 RAW10）
+├── drivers/bh6472.c                 # ROHM BH6472 10-bit VCM 自动对焦马达驱动
 ├── config/m100_fragment.config      # 内核配置片段
 ├── scripts/                         # WSL 构建脚本、板端工具脚本与 V4L2 拍照抓图工具
 ├── prebuilt/m100-linux-7.4-boot.img # 预编译成品 Android boot.img（7.31 MiB，LZMA + BusyBox initramfs）

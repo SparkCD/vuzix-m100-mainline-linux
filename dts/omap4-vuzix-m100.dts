@@ -113,7 +113,7 @@
 
 	adc-battery {
 		compatible = "adc-battery";
-		io-channels = <&gpadc 18>;
+		io-channels = <&gpadc 14>; /* IIO index 14 = TWL6032 GPADC ch 18 (VBAT) */
 		io-channel-names = "voltage";
 		monitored-battery = <&battery>;
 	};
@@ -348,6 +348,11 @@
 	pinctrl-0 = <&i2c2_pins>;
 	clock-frequency = <400000>;
 
+	bh6472: lens@c {
+		compatible = "rohm,bh6472";
+		reg = <0x0c>;
+	};
+
 	ov5650: camera@36 {
 		compatible = "ovti,ov5650";
 		reg = <0x36>;
@@ -542,6 +547,7 @@
 			 <&iss_clkctrl OMAP4_ISS_CLKCTRL 8>;
 		clock-names = "iss_fck", "iss_ctrlclk";
 		sensor = <&ov5650>;
+		lens = <&bh6472>;
 		ti,csi2-lanes = <3 1 0>; /* 1-lane MIPI CSI-2: clk=3 (csi21_dx2/dy2), data0=1 (dx0/dy0) */
 		status = "okay";
 	};
