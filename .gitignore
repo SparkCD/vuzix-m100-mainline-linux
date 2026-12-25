@@ -1,0 +1,7 @@
+*.tar.gz
+*.img.gz
+*.o
+*.ko
+*.dtb
+backup/
+.DS_Store
