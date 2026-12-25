@@ -40,6 +40,7 @@ vuzix-m100-mainline-linux/
 ├── drivers/panel-vuzix-m100.c      # Kopin WQVGA 432x244 DPI panel driver (68-reg I2C init + backlight)
 ├── drivers/ov5650.c                # OmniVision OV5650 1-lane MIPI CSI-2 camera driver (1300x976 RAW10)
 ├── drivers/bh6472.c                # ROHM BH6472 10-bit VCM autofocus lens driver
+├── patches/                        # Mainline Linux 7.4 kernel patches (omap4iss, generic-adc-battery)
 ├── config/m100_fragment.config     # Kernel Kconfig fragment
 ├── scripts/                        # Build, on-device init/status, and V4L2 camera capture tool
 ├── prebuilt/m100-linux-7.4-boot.img # Ready-to-boot Android boot.img (7.31 MiB, LZMA + BusyBox initramfs)
@@ -73,16 +74,21 @@ fastboot reboot
 ## Building from Mainline Linux 7.4 Source
 
 1. Clone mainline Linux 7.4 (`git clone --depth 1 --branch v7.4 https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git`).
-2. Copy files into the kernel tree:
+2. Apply the kernel patch series from `patches/`:
+   ```bash
+   git apply /path/to/vuzix-m100-mainline-linux/patches/*.patch
+   ```
+3. Copy board files into the kernel tree:
    - `dts/omap4-vuzix-m100.dts` -> `arch/arm/boot/dts/ti/omap/` (and add `omap4-vuzix-m100.dtb` to `Makefile`)
    - `drivers/panel-vuzix-m100.c` -> `drivers/gpu/drm/panel/` (and wire `CONFIG_DRM_PANEL_VUZIX_M100` in `Kconfig` & `Makefile`)
-3. Merge `config/m100_fragment.config` on top of `omap2plus_defconfig` (keep `CONFIG_KERNEL_LZMA=y` and `CONFIG_OMAP_IOMMU=n` to stay under the 8 MiB `boot` limit and avoid the OMAP4 IOMMU idle fault).
-4. Cross-compile with `ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf-`:
+   - `drivers/ov5650.c` & `drivers/bh6472.c` -> `drivers/media/i2c/` (wire `CONFIG_VIDEO_OV5650` and `CONFIG_VIDEO_BH6472` in `Kconfig` & `Makefile`)
+4. Merge `config/m100_fragment.config` on top of `omap2plus_defconfig` (keep `CONFIG_KERNEL_LZMA=y` and `CONFIG_OMAP_IOMMU=n` to stay under the 8 MiB `boot` limit and avoid the OMAP4 IOMMU idle fault).
+5. Cross-compile with `ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf-`:
    ```bash
    make ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- -j$(nproc) zImage ti/omap/omap4-vuzix-m100.dtb
    cat arch/arm/boot/zImage arch/arm/boot/dts/ti/omap/omap4-vuzix-m100.dtb > zImage-dtb
    ```
-5. Pack into an Android v0 `boot.img` (`base 0x80000000`, `kernel 0x80008000`, `ramdisk 0x81000000`, `tags 0x80000100`, `pagesize 2048`).
+6. Pack into an Android v0 `boot.img` (`base 0x80000000`, `kernel 0x80008000`, `ramdisk 0x81000000`, `tags 0x80000100`, `pagesize 2048`).
 
 ---
 

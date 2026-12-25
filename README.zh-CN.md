@@ -40,6 +40,7 @@ vuzix-m100-mainline-linux/
 ├── drivers/panel-vuzix-m100.c       # Kopin WQVGA 432x244 DPI 面板驱动（含 68 寄存器初始化与背光）
 ├── drivers/ov5650.c                 # OmniVision OV5650 1-lane MIPI CSI-2 摄像头驱动（1300x976 RAW10）
 ├── drivers/bh6472.c                 # ROHM BH6472 10-bit VCM 自动对焦马达驱动
+├── patches/                         # 主线 Linux 7.4 内核补丁集（omap4iss、generic-adc-battery）
 ├── config/m100_fragment.config      # 内核配置片段
 ├── scripts/                         # WSL 构建脚本、板端工具脚本与 V4L2 拍照抓图工具
 ├── prebuilt/m100-linux-7.4-boot.img # 预编译成品 Android boot.img（7.31 MiB，LZMA + BusyBox initramfs）
@@ -75,16 +76,21 @@ fastboot reboot
 ## 从主线 Linux 7.4 源码自行编译
 
 1. 拉取主线 Linux 7.4 源码：`git clone --depth 1 --branch v7.4 https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git`
-2. 拷贝适配文件到内核源码树：
+2. 应用 `patches/` 中的主线内核补丁集：
+   ```bash
+   git apply /path/to/vuzix-m100-mainline-linux/patches/*.patch
+   ```
+3. 拷贝板级适配文件到内核源码树：
    - `dts/omap4-vuzix-m100.dts` -> `arch/arm/boot/dts/ti/omap/`（并在该目录 `Makefile` 中添加 `omap4-vuzix-m100.dtb`）
    - `drivers/panel-vuzix-m100.c` -> `drivers/gpu/drm/panel/`（并在 `Kconfig` 与 `Makefile` 中接入 `CONFIG_DRM_PANEL_VUZIX_M100`）
-3. 基于 `omap2plus_defconfig` 合并 `config/m100_fragment.config`（务必保持 `CONFIG_KERNEL_LZMA=y` 以控制在 8 MiB 以内，保持 `CONFIG_OMAP_IOMMU=n` 避免 33 秒空载崩溃）。
-4. 交叉编译：
+   - `drivers/ov5650.c`、`drivers/bh6472.c` -> `drivers/media/i2c/`（并在 `Kconfig` 与 `Makefile` 中接入 `CONFIG_VIDEO_OV5650` 与 `CONFIG_VIDEO_BH6472`）
+4. 基于 `omap2plus_defconfig` 合并 `config/m100_fragment.config`（务必保持 `CONFIG_KERNEL_LZMA=y` 以控制在 8 MiB 以内，保持 `CONFIG_OMAP_IOMMU=n` 避免 33 秒空载崩溃）。
+5. 交叉编译：
    ```bash
    make ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- -j$(nproc) zImage ti/omap/omap4-vuzix-m100.dtb
    cat arch/arm/boot/zImage arch/arm/boot/dts/ti/omap/omap4-vuzix-m100.dtb > zImage-dtb
    ```
-5. 按 Android v0 格式打包 `boot.img`（`base 0x80000000`、`kernel 0x80008000`、`ramdisk 0x81000000`、`tags 0x80000100`、`pagesize 2048`）。
+6. 按 Android v0 格式打包 `boot.img`（`base 0x80000000`、`kernel 0x80008000`、`ramdisk 0x81000000`、`tags 0x80000100`、`pagesize 2048`）。
 
 ---
 

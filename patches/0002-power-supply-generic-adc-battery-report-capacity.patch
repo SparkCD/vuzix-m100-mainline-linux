@@ -1,0 +1,30 @@
+diff --git a/drivers/power/supply/generic-adc-battery.c b/drivers/power/supply/generic-adc-battery.c
+index bf92e2c05..e6fd8a406 100644
+--- a/drivers/power/supply/generic-adc-battery.c
++++ b/drivers/power/supply/generic-adc-battery.c
+@@ -64,6 +64,7 @@ static void gab_ext_power_changed(struct power_supply *psy)
+ 
+ static const enum power_supply_property gab_props[] = {
+ 	POWER_SUPPLY_PROP_STATUS,
++	POWER_SUPPLY_PROP_CAPACITY,
+ };
+ 
+ /*
+@@ -114,6 +115,17 @@ static int gab_get_property(struct power_supply *psy,
+ 		return 0;
+ 	case POWER_SUPPLY_PROP_VOLTAGE_NOW:
+ 		return gab_read_channel(adc_bat, GAB_VOLTAGE, &val->intval);
++	case POWER_SUPPLY_PROP_CAPACITY: {
++		int uv = 0;
++		int ret = gab_read_channel(adc_bat, GAB_VOLTAGE, &uv);
++		if (ret)
++			return ret;
++		if (psy->battery_info && psy->battery_info->ocv_table[0])
++			val->intval = power_supply_batinfo_ocv2cap(psy->battery_info, uv, 250);
++		else
++			val->intval = clamp((uv - 3300000) * 100 / (4200000 - 3300000), 0, 100);
++		return 0;
++	}
+ 	case POWER_SUPPLY_PROP_CURRENT_NOW:
+ 		return gab_read_channel(adc_bat, GAB_CURRENT, &val->intval);
+ 	case POWER_SUPPLY_PROP_POWER_NOW:
